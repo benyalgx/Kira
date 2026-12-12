@@ -4,6 +4,14 @@ The official MCP server directory at <https://github.com/modelcontextprotocol/se
 
 This document is the maintainer-only checklist for that submission.
 
+## Before tagging a release
+
+The repository is now `benyalgx/Kira`. Confirm that the npm trusted publisher
+points at this owner, repository and `release.yml`. The existing MCP identifier
+is `io.github.aibenyclaude-coder/kira`. Verify publishing rights for that namespace
+with the registry before tagging. A repository redirect does not establish
+OIDC authorization. Changing the identifier creates a separate registry identity.
+
 ## Prerequisites (one-time)
 
 Already done:

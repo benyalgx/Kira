@@ -15,7 +15,7 @@ In scope, especially:
 
 - **Corpus injection** — any way to get executable payloads, secret-shaped
   content, or manipulative instructions past the intake validator
-  (`scripts/validate-entry.mjs`), the corpus lint (`tests/corpus-lint.test.ts`),
+  (`src/validate-entry.ts`), the corpus lint (`tests/corpus-lint.test.ts`),
   or human review.
 - **Sanitizer bypasses** — text that survives `src/sanitize.ts` (client) or
   `worker/src/sanitize.ts` (server) while still carrying secrets, paths, or

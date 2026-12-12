@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `kira_share_scar` returns `validation_issues` from the same validator used by GitHub intake. Drafts remain editable when a field is missing.
+- [Codex CLI setup](./examples/codex.md) and an npm package check in CI and release verification. The check exercises Japanese lookup, recall across process restarts and local issue intake.
+
+### Fixed
+- The demo no longer records synthetic successes in the local log or telemetry. It now shows Japanese release warnings.
+- Recheck keywords and contexts for private details. Leave the human review checkbox unchecked and declare the local ledger write in the MCP tool annotations.
+- Preserve quoted titles and Unicode in submission drafts. Handle inline Markdown fences in JSON and forget prepared IDs after the ledger is cleared.
+- Point issue links, badges and repository metadata at `benyalgx/Kira`. Clarify the default telemetry level.
+
 ## [0.11.0] - 2026-08-06
 
 ### Added

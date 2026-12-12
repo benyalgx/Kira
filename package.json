@@ -41,7 +41,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/aibenyclaude-coder/Kira"
+    "url": "https://github.com/benyalgx/Kira"
   },
   "scripts": {
     "build": "tsc --declaration",
@@ -51,6 +51,7 @@
     "flywheel": "tsc && node dist/flywheel.js",
     "stats": "tsx scripts/stats.ts",
     "test": "vitest run",
+    "check:package": "node scripts/check-package.mjs",
     "test:watch": "vitest",
     "bench": "tsx bench/lookup.bench.ts",
     "worker:dev": "cd worker && wrangler dev --port 8787",

@@ -167,7 +167,7 @@ When `level=off`, the in-memory queue is bypassed entirely and no network reques
 
 Privacy questions, takedown requests, or sanitizer bug reports:
 
-- File an issue at <https://github.com/aibenyclaude-coder/Kira/issues> with the label `privacy`
+- File an issue at <https://github.com/benyalgx/Kira/issues> with the label `privacy`
 - Or email the maintainer: see the `repository` field of `package.json`
 
 If you discover a **specific data exposure** (e.g. you sent a real secret that was stored), the maintainer commits to: (a) deleting the offending row from D1 within 24h of being notified, (b) updating the sanitizer pattern set if the pattern is generalizable, (c) crediting you in the changelog (or anonymous, your call).

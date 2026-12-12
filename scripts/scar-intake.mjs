@@ -3,8 +3,7 @@
  *
  * Reads the issue body from the ISSUE_BODY env var (safe injection path: the
  * body never touches a shell), extracts the first ```json fence, validates it
- * with the same rules the shipped corpus must pass (validate-entry.mjs +
- * sanitizer from dist/), and writes:
+ * with the same rules the shipped corpus must pass (compiled from src/validate-entry.ts), and writes:
  *   - intake-result.md   — the comment the workflow posts on the issue
  *   - GITHUB_OUTPUT verdict=valid|invalid  — drives labeling
  *
@@ -12,8 +11,7 @@
  * not a CI failure).
  */
 import { writeFileSync, appendFileSync } from "node:fs";
-import { validateScar } from "./validate-entry.mjs";
-import { sanitize } from "../dist/sanitize.js";
+import { validateScar } from "../dist/validate-entry.js";
 
 const body = process.env.ISSUE_BODY ?? "";
 
@@ -29,7 +27,7 @@ function finish(verdict, markdown) {
   console.log(`[scar-intake] verdict=${verdict}`);
 }
 
-const fence = body.match(/```json\s*\n([\s\S]*?)```/);
+const fence = body.match(/^```json[ \t]*\r?\n([\s\S]*?)^```[ \t]*\r?$/m);
 if (!fence) {
   finish(
     "invalid",
@@ -61,7 +59,7 @@ try {
   process.exit(0);
 }
 
-const issues = validateScar(scar, { sanitize });
+const issues = validateScar(scar);
 
 if (issues.length > 0) {
   finish(
@@ -71,7 +69,7 @@ if (issues.length > 0) {
       "",
       ...issues.map((i) => `- ${i}`),
       "",
-      "These are the same rules every shipped scar passes (`scripts/validate-entry.mjs`). Fix and edit the issue — I re-run on every edit.",
+      "These are the same rules every shipped scar passes (`src/validate-entry.ts`). Fix and edit the issue — I re-run on every edit.",
     ].join("\n")
   );
   process.exit(0);

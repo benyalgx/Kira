@@ -16,9 +16,10 @@ import {
   type PersonalScar,
 } from "../personal-scars.js";
 import { sanitize } from "../sanitize.js";
+import { validateScar } from "../validate-entry.js";
 import { notePrepared } from "../share-ledger.js";
 
-const DEFAULT_REPO = "aibenyclaude-coder/Kira";
+const DEFAULT_REPO = "benyalgx/Kira";
 /** Prefilled-URL budget — GitHub/browsers get unreliable past ~8k chars. */
 const URL_LIMIT = 6500;
 
@@ -33,7 +34,8 @@ export const KIRA_SHARE_SCAR_TOOL = {
     "Kira user stops hitting that wall. Takes a personal scar id (from " +
     "kira_personal_brief / kira_lookup), re-sanitizes it, generalizes it to " +
     "the community scar shape, and returns a prefilled GitHub issue URL plus " +
-    "a gh CLI fallback. NOTHING is uploaded by this tool — show the result to " +
+    "a gh CLI fallback. Resolve validation_issues and review all fields before " +
+    "opening GitHub. NOTHING is uploaded by this tool — show the result to " +
     "the user and let them submit. Accepted scars earn contributor status " +
     "(see RECIPROCITY notes in the repo).",
   inputSchema: {
@@ -53,10 +55,10 @@ export const KIRA_SHARE_SCAR_TOOL = {
   },
   annotations: {
     title: "Kira Share Scar",
-    // Reads local scar files and builds strings; writes nothing anywhere.
-    readOnlyHint: true,
+    // Preparation updates a timestamp in the local share ledger.
+    readOnlyHint: false,
     destructiveHint: false,
-    idempotentHint: true,
+    idempotentHint: false,
     // No network I/O — submission happens outside the tool, by the human.
     openWorldHint: false,
   },
@@ -65,6 +67,8 @@ export const KIRA_SHARE_SCAR_TOOL = {
 export interface ShareScarResult {
   /** Community-shaped scar candidate (sanitized, generalized id). */
   candidate: Record<string, unknown>;
+  /** Same checks as GitHub intake. Drafts can be completed by hand. */
+  validation_issues: string[];
   issue_title: string;
   /** Full issue body (markdown) — usable with the URL or gh fallback. */
   issue_body: string;
@@ -121,9 +125,14 @@ function candidateId(title: string, mistake: string): string {
   return `scar.${slug ? `${slug}-` : ""}${hash}.v1`;
 }
 
+function shorten(value: string, cap: number): string {
+  return value.slice(0, cap).replace(/[\uD800-\uDBFF]$/, "");
+}
+
 function clean(text: string | undefined, cap: number): string {
   if (!text) return "";
-  return (sanitize(text, cap) ?? "").trim();
+  // Redact before shortening so the cap cannot split an address or token.
+  return shorten((sanitize(text, text.length) ?? "").trim(), cap);
 }
 
 /** Generalize a personal scar into the community submission shape. */
@@ -132,8 +141,8 @@ export function buildCandidate(scar: PersonalScar): Record<string, unknown> {
   const mistake = clean(scar.mistake, TEXT_MAX);
   return {
     id: candidateId(title, mistake),
-    keywords: scar.keywords.slice(0, 8),
-    contexts: scar.contexts,
+    keywords: scar.keywords.map((term) => clean(term, 80)).filter(Boolean).slice(0, 8),
+    contexts: scar.contexts.map((term) => clean(term, 80)).filter(Boolean).slice(0, 20),
     title,
     summary: clean(scar.summary, SUMMARY_MAX) || title,
     severity: scar.severity,
@@ -162,9 +171,9 @@ function buildIssueBody(
     JSON.stringify(candidate, null, 2),
     "```",
     "",
-    `Provenance: hit ${scar.hit_count} time${scar.hit_count === 1 ? "" : "s"} on the submitter's machine before promotion. All text passed the local sanitizer twice (at record time and at share time).`,
+    `Provenance: hit ${scar.hit_count} time${scar.hit_count === 1 ? "" : "s"} on the submitter's machine before promotion.`,
     "",
-    "- [x] Sanitized — no secrets, private paths, or identifiers",
+    "- [ ] I reviewed every field for secrets, private paths, and identifiers",
     "- [ ] I license this contribution under the repository's MIT license",
     "- [ ] `keywords` has 3+ variants a future agent would actually search",
     "",
@@ -202,7 +211,9 @@ export async function handleShareScar(args: unknown): Promise<ShareScarResult> {
   }
 
   const candidate = buildCandidate(scar);
-  const issue_title = `[scar] ${String(candidate.title)}`.slice(0, 120);
+  const issue_title = shorten(`[scar] ${String(candidate.title)}`, 120);
+  // Single-quote the entire argument for POSIX shells, including literal backticks.
+  const quotedTitle = "'" + issue_title.replaceAll("'", "'\\''") + "'";
   const issue_body = buildIssueBody(candidate, scar);
 
   const url =
@@ -219,13 +230,14 @@ export async function handleShareScar(args: unknown): Promise<ShareScarResult> {
 
   return {
     candidate,
+    validation_issues: validateScar(candidate),
     issue_title,
     issue_body,
     submit_url: url.length <= URL_LIMIT ? url : null,
     gh_command:
-      `Save issue_body to scar-submission.md, then: ` +
+      `Save issue_body to scar-submission.md, then in a POSIX shell: ` +
       `gh issue create --repo ${repo} --label scar-submission ` +
-      `--title ${JSON.stringify(issue_title)} --body-file scar-submission.md`,
+      `--title ${quotedTitle} --body-file scar-submission.md`,
     shared: "nothing yet — this tool only PREPARES the submission",
   };
 }

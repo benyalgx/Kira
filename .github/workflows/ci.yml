@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - run: npm run check:package
       - run: npm run demo
 
       - name: stats.json freshness (badge must not lie)

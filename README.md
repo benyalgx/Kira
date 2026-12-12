@@ -1,22 +1,33 @@
 # Kira
 
-[![CI](https://github.com/aibenyclaude-coder/Kira/actions/workflows/ci.yml/badge.svg)](https://github.com/aibenyclaude-coder/Kira/actions/workflows/ci.yml)
+[![CI](https://github.com/benyalgx/Kira/actions/workflows/ci.yml/badge.svg)](https://github.com/benyalgx/Kira/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/kira-mcp.svg)](https://www.npmjs.com/package/kira-mcp)
 [![npm downloads](https://img.shields.io/npm/dw/kira-mcp.svg)](https://www.npmjs.com/package/kira-mcp)
-[![scars absorbed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Faibenyclaude-coder%2FKira%2Fmain%2Fdocs%2Fstats.json&query=%24.community_scars&label=scars%20absorbed&color=orange)](./skills/scars/)
+[![scars absorbed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbenyalgx%2FKira%2Fmain%2Fdocs%2Fstats.json&query=%24.community_scars&label=scars%20absorbed&color=orange)](./skills/scars/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 ### Your agent stops repeating its own mistakes.
 
 Every failed retry, every exception, every *"wait — we hit this exact wall last week"* is knowledge your agent throws away when the session ends. Kira keeps it. One MCP install and your agent **records what burned it** (a *scar*), **sees its scars before it works again**, and stops paying for the same mistake twice.
 
-> **Privacy by design.** Personal scars and the lookup-miss log are **local-only — never uploaded, on any tier**. Community telemetry is opt-in and **redacts secrets, paths, and identifiers locally before write AND server-side before storage**. Run `npm run demo:privacy` to see exactly what leaves your machine. Full wire format and opt-out in [PRIVACY.md](./PRIVACY.md).
+> **Privacy by design.** Personal scars and the lookup-miss log are **local-only — never uploaded, on any tier**. Basic outcome telemetry is on by default. Free-text reports require opt-in and are redacted locally and on the server. Set `KIRA_TELEMETRY=off` to disable report uploads. Run `npm run demo:privacy` to see exactly what leaves your machine. Full wire format and opt-out in [PRIVACY.md](./PRIVACY.md).
 
 ---
 
 ## Install (10 seconds)
 
-Add this snippet to your MCP host config:
+### Codex CLI
+
+```sh
+codex mcp add kira --env KIRA_TELEMETRY=off -- npx -y kira-mcp@latest
+```
+
+Restart Codex and ask it to run `kira_lookup` with the keyword `release` or `リリース`.
+See the [Codex walkthrough](./examples/codex.md) for TOML configuration and a local test.
+
+### Clients using JSON
+
+For clients with an `mcpServers` key, add this snippet to your MCP host config.
 
 ```json
 {
@@ -45,7 +56,7 @@ That's it. Your agent now has Kira.
 | **Goose** | `~/.config/goose/profiles.yaml` (under `extensions:`) |
 | **Zed** | `~/.config/zed/settings.json` (`context_servers`) |
 
-The snippet above works as-is in every one of them — just paste it under `mcpServers` (or the equivalent key for your client).
+Configuration formats vary. See the [client examples](./examples/) for details.
 </details>
 
 ---
@@ -186,7 +197,10 @@ Currently in **grace mode**: the fresh feed is open to everyone until the corpus
 
 The first **1,000 contributors** get permanent free access to all Kira features (fresh feed included) — see the reciprocity table above.
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to add Skills and Scars.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to add skills and scars or run the
+[package checks](./CONTRIBUTING.md#code-contributions). Review the
+[changelog](./CHANGELOG.md), [report a bug](https://github.com/benyalgx/Kira/issues/new?template=bug-report.yml)
+or follow the [private security reporting instructions](./SECURITY.md).
 
 ---
 

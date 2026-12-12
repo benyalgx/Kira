@@ -29,19 +29,17 @@ interface Ledger {
   prepared: Record<string, string>;
 }
 
-const EMPTY: Ledger = { prepared: {} };
-
 async function read(): Promise<Ledger> {
   try {
     const raw = await fs.readFile(SHARE_LEDGER_PATH, "utf8");
     const parsed = JSON.parse(raw) as Partial<Ledger>;
     const prepared = parsed?.prepared;
-    if (!prepared || typeof prepared !== "object") return { ...EMPTY };
+    if (!prepared || typeof prepared !== "object") return { prepared: {} };
     return { prepared: { ...prepared } };
   } catch {
     // Missing or unreadable ledger is not an error: it means nothing was
     // prepared yet, and a corrupt one must never block recording a failure.
-    return { ...EMPTY };
+    return { prepared: {} };
   }
 }
 
