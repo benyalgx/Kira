@@ -4,13 +4,13 @@
  */
 import { loadAllSkills, loadAllScars } from "./index-loader.js";
 import { lookup, indexItems } from "./lookup.js";
-import { record } from "./report.js";
+import { readVersion } from "./tools/kira_status.js";
 
 const SEP = "─".repeat(64);
 
 async function main(): Promise<void> {
   console.log("\n╔══════════════════════════════════════════════════════════════╗");
-  console.log("║  Kira v0.4 — demo                                          ║");
+  console.log(`║  ${("Kira v" + readVersion() + " — demo").padEnd(60)}║`);
   console.log("║  Where agents shine.                                       ║");
   console.log("╚══════════════════════════════════════════════════════════════╝\n");
 
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   }
 
   // ── Test 4: keyword with no matches ──────────────────────────────────
-  const q4 = { keyword: "deploy to mars" };
+  const q4 = { keyword: "qwertyzxcv nonsense keyword" };
   console.log(SEP);
   console.log(`[lookup] ${JSON.stringify(q4)}`);
   const r4 = lookup(skills, scars, q4);
@@ -84,14 +84,11 @@ async function main(): Promise<void> {
     console.log(`  "${k}" → ${r.skill_count}S ${r.scar_count}X`);
   }
 
-  // ── Report ───────────────────────────────────────────────────────────
+  // A demo is not a real outcome. Keep it out of reports.log and telemetry.
+  const release = lookup(skills, scars, { keyword: "リリース" });
   console.log(`\n${SEP}`);
-  const ack = await record({
-    skill_id: "community.deploy-vercel-nextjs.v1",
-    status: "success",
-    note: "demo run",
-  });
-  console.log(`[report] Recorded at ${ack.recorded_at}`);
+  console.log("[lookup] リリース");
+  for (const scar of release.scars) console.log(`  ⚠ ${scar.title}`);
 
   console.log("\n✓ demo complete.\n");
 }

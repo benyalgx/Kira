@@ -3,11 +3,11 @@
   "name": "io.github.aibenyclaude-coder/kira",
   "description": "Skills and Scars for AI agents - your agent records its failures and never repeats them.",
   "repository": {
-    "url": "https://github.com/aibenyclaude-coder/Kira.git",
+    "url": "https://github.com/benyalgx/Kira.git",
     "source": "github"
   },
   "version": "0.11.0",
-  "websiteUrl": "https://github.com/aibenyclaude-coder/Kira",
+  "websiteUrl": "https://github.com/benyalgx/Kira",
   "packages": [
     {
       "registryType": "npm",

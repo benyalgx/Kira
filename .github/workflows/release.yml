@@ -4,7 +4,7 @@ name: release
 #
 # Auth is npm Trusted Publishing (OIDC) — no long-lived token anywhere.
 # One-time setup on npmjs.com (package kira-mcp → Settings → Trusted
-# Publisher): GitHub repo aibenyclaude-coder/Kira, workflow release.yml.
+# Publisher): GitHub repo benyalgx/Kira, workflow release.yml.
 # Until that is configured, the publish step fails loudly and nothing ships.
 #
 # Provenance: `npm publish --provenance` attaches a verifiable build
@@ -40,6 +40,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - run: npm run check:package
       - run: npm run demo
       - run: node scripts/gen-stats.mjs --check
       - run: node scripts/gen-corpus.mjs --check

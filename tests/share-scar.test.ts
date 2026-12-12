@@ -39,6 +39,8 @@ describe("handleShareScar", () => {
     const res = await handleShareScar({ scar_id: scar.id });
 
     expect(res.shared).toContain("nothing");
+    expect(res.validation_issues).toEqual([]);
+    expect(res.issue_body).not.toContain("- [x]");
     expect(res.candidate.id).toMatch(/^scar\.[a-z0-9-]+\.v1$/);
     expect(res.candidate.id).not.toContain("personal");
     expect(res.candidate.hit_count).toBe(1);
@@ -46,10 +48,51 @@ describe("handleShareScar", () => {
     expect(res.issue_title).toContain("[scar]");
     expect(res.issue_body).toContain("```json");
     expect(res.submit_url).toContain(
-      "https://github.com/aibenyclaude-coder/Kira/issues/new"
+      "https://github.com/benyalgx/Kira/issues/new"
     );
     expect(res.submit_url).toContain("labels=scar-submission");
     expect(res.gh_command).toContain("--label scar-submission");
+  });
+
+  it("reports incomplete drafts before the user opens GitHub", async () => {
+    const { recordPersonalScar, handleShareScar } = await fresh();
+    const scar = await recordPersonalScar({
+      title: "forgot the fix",
+      mistake: "recorded a failure without providing a concrete way to avoid it next time",
+    });
+    const result = await handleShareScar({ scar_id: scar.id });
+    expect(result.validation_issues.map((issue) => issue.split(":")[0])).toEqual([
+      "keywords", "instead",
+    ]);
+    expect(result.issue_body).toContain(scar.mistake);
+  });
+
+  it("rechecks tags from older local files before constructing a public draft", async () => {
+    const { buildCandidate, recordPersonalScar } = await fresh();
+    const scar = await recordPersonalScar({
+      title: "missed deploy retry",
+      mistake: "the deploy retry did not reach the server after a transient failure",
+    });
+    const candidate = buildCandidate({
+      ...scar,
+      keywords: ["deploy", "dev@example.org", "retry"],
+      contexts: ["/home/alice/project"],
+    });
+    expect(candidate.keywords).toEqual(["deploy", "[EMAIL]", "retry"]);
+    expect(JSON.stringify(candidate)).not.toMatch(/alice|dev@example/);
+  });
+
+  it("keeps a Unicode title intact at the URL limit and quotes shell punctuation", async () => {
+    const { recordPersonalScar, handleShareScar } = await fresh();
+    const title = "don't expand $HOME".padEnd(112, "x") + "🚀";
+    const scar = await recordPersonalScar({
+      title,
+      mistake: "the title contained a shell variable and a non-BMP character",
+    });
+    const res = await handleShareScar({ scar_id: scar.id });
+    expect(new URL(res.submit_url!).searchParams.get("title")).toBe(res.issue_title);
+    expect(res.issue_title).toBe("[scar] " + title.slice(0, 112));
+    expect(res.gh_command).toContain("--title '[scar] don'\\''t expand $HOME");
   });
 
   it("rejects non-personal scar ids", async () => {
@@ -145,7 +188,7 @@ describe("handleShareScar", () => {
       mistake: "did the wrong thing in a way that is long enough to validate",
     });
     const res = await handleShareScar({ scar_id: scar.id, repo: "not a repo!!" });
-    expect(res.gh_command).toContain("aibenyclaude-coder/Kira");
+    expect(res.gh_command).toContain("benyalgx/Kira");
   });
 });
 
@@ -232,10 +275,11 @@ describe("buildCandidate id uniqueness", () => {
 });
 
 describe("KIRA_SHARE_SCAR_TOOL descriptor", () => {
-  it("is read-only and closed-world (submission is the human's act)", async () => {
+  it("declares the local ledger write and no network access", async () => {
     const { KIRA_SHARE_SCAR_TOOL } = await fresh();
     expect(KIRA_SHARE_SCAR_TOOL.name).toBe("kira_share_scar");
-    expect(KIRA_SHARE_SCAR_TOOL.annotations.readOnlyHint).toBe(true);
+    expect(KIRA_SHARE_SCAR_TOOL.annotations.readOnlyHint).toBe(false);
+    expect(KIRA_SHARE_SCAR_TOOL.annotations.idempotentHint).toBe(false);
     expect(KIRA_SHARE_SCAR_TOOL.annotations.openWorldHint).toBe(false);
     expect(KIRA_SHARE_SCAR_TOOL.inputSchema.required).toEqual(["scar_id"]);
   });

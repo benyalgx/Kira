@@ -138,7 +138,7 @@ Quality bar: 3+ keyword variants, numbered steps, Common Errors & Fixes, What NO
 
 
 def draft_body(url: str, model: str, keyword: str, count: int) -> str:
-    prompt = f"""You are helping the maintainer of Kira (https://github.com/aibenyclaude-coder/Kira).
+    prompt = f"""You are helping the maintainer of Kira (https://github.com/benyalgx/Kira).
 
 A real Kira user issued `kira_lookup("{keyword}")` and got zero matching skills.
 This happened {count} time(s) since the last digest run.

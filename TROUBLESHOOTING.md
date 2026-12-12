@@ -2,7 +2,7 @@
 
 Kira is a stdio MCP server launched by your client with `npx kira-mcp`. Almost every install problem is one of the issues below. Each entry has a **Symptom**, a **Cause**, and a **Fix**.
 
-If none of these help, open an issue at <https://github.com/aibenyclaude-coder/Kira/issues> with the label `bug`.
+If none of these help, open an issue at <https://github.com/benyalgx/Kira/issues> with the label `bug`.
 
 ---
 
@@ -228,7 +228,7 @@ Or call the `kira_consent` tool with `{"level":"off"}` to persist it to `~/.kira
 
 ---
 
-**Still stuck?** Run the smoke test at the top, capture the stderr output, and file an issue at <https://github.com/aibenyclaude-coder/Kira/issues>.
+**Still stuck?** Run the smoke test at the top, capture the stderr output, and file an issue at <https://github.com/benyalgx/Kira/issues>.
 
 ## Kira seems outdated (old tool list, missing features)
 

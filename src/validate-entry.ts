@@ -2,23 +2,27 @@
  * Shared corpus-entry validation — single source of truth for:
  *   - tests/corpus-lint.test.ts  (every shipped skill/scar must pass)
  *   - scripts/scar-intake.mjs    (community submissions must pass)
- *
- * Returns an array of human-readable issue strings; empty = valid.
- * The optional `sanitize` function (src/sanitize.ts) enables the
- * poisoning/leak gate: any field the sanitizer would rewrite is rejected —
- * corpus text must contain nothing secret-shaped to begin with.
+ *   - kira_share_scar (local feedback before opening GitHub)
+ * Reject fields that the sanitizer would rewrite.
  */
+
+import { sanitize } from "./sanitize.js";
+
+type Entry = Record<string, unknown>;
+
+function isEntry(value: unknown): value is Entry {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
 
 const SCAR_ID = /^scar\.[a-z0-9][a-z0-9-]*\.v\d+$/;
 const SKILL_ID = /^(community|vendor)\.[a-z0-9][a-z0-9-]*\.v\d+$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
-function isStringArray(v) {
+function isStringArray(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((x) => typeof x === "string");
 }
 
-function checkSanitizeStable(issues, obj, fields, sanitize) {
-  if (!sanitize) return;
+function checkSanitizeStable(issues: string[], obj: Entry, fields: string[]) {
   for (const f of fields) {
     const v = obj[f];
     if (typeof v !== "string") continue;
@@ -34,7 +38,7 @@ function checkSanitizeStable(issues, obj, fields, sanitize) {
 // Skill INSTRUCTIONS legitimately teach `KEY=value` placeholders and example
 // paths, so full sanitize-stability over-fires there. Gate instructions on
 // live-looking token shapes only — placeholders (sk-XXXX, <YOUR_KEY>) pass.
-const HARD_SECRET_PATTERNS = [
+const HARD_SECRET_PATTERNS: [RegExp, string][] = [
   [/sk-[A-Za-z0-9]{24,}/, "OpenAI/Stripe-style live key"],
   [/ghp_[A-Za-z0-9]{30,}/, "GitHub token"],
   [/gho_[A-Za-z0-9]{30,}/, "GitHub OAuth token"],
@@ -43,7 +47,7 @@ const HARD_SECRET_PATTERNS = [
   [/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/, "JWT"],
 ];
 
-function checkHardSecrets(issues, obj, fields) {
+function checkHardSecrets(issues: string[], obj: Entry, fields: string[]) {
   for (const f of fields) {
     const v = obj[f];
     if (typeof v !== "string") continue;
@@ -55,9 +59,9 @@ function checkHardSecrets(issues, obj, fields) {
   }
 }
 
-export function validateScar(o, { sanitize } = {}) {
-  const issues = [];
-  if (!o || typeof o !== "object") return ["not a JSON object"];
+export function validateScar(o: unknown): string[] {
+  const issues: string[] = [];
+  if (!isEntry(o)) return ["not a JSON object"];
 
   if (typeof o.id !== "string" || !SCAR_ID.test(o.id))
     issues.push(`id: must match ${SCAR_ID} (got ${JSON.stringify(o.id)})`);
@@ -75,20 +79,26 @@ export function validateScar(o, { sanitize } = {}) {
     issues.push("mistake: concrete description required (40+ chars)");
   if (typeof o.instead !== "string" || o.instead.length < 40)
     issues.push("instead: concrete avoidance strategy required (40+ chars)");
-  if (!Number.isInteger(o.hit_count) || o.hit_count < 1)
+  if (typeof o.hit_count !== "number" || !Number.isInteger(o.hit_count) || o.hit_count < 1)
     issues.push("hit_count: integer >= 1 (honest counts only)");
   if (typeof o.version !== "string" || !SEMVER.test(o.version))
     issues.push("version: semver string");
   if (typeof o.updated_at !== "string" || Number.isNaN(Date.parse(o.updated_at)))
     issues.push("updated_at: ISO-8601 date");
 
-  checkSanitizeStable(issues, o, ["title", "summary", "mistake", "instead"], sanitize);
+  checkSanitizeStable(issues, o, ["title", "summary", "mistake", "instead"]);
+  for (const field of ["keywords", "contexts"]) {
+    const terms = o[field];
+    if (isStringArray(terms) && terms.some((term) => sanitize(term, term.length) !== term)) {
+      issues.push(`${field}: sanitizer would redact content — remove private data before submitting`);
+    }
+  }
   return issues;
 }
 
-export function validateSkill(o, { sanitize } = {}) {
-  const issues = [];
-  if (!o || typeof o !== "object") return ["not a JSON object"];
+export function validateSkill(o: unknown): string[] {
+  const issues: string[] = [];
+  if (!isEntry(o)) return ["not a JSON object"];
 
   if (typeof o.id !== "string" || !SKILL_ID.test(o.id))
     issues.push(`id: must match ${SKILL_ID} (got ${JSON.stringify(o.id)})`);
@@ -112,7 +122,7 @@ export function validateSkill(o, { sanitize } = {}) {
   if (typeof o.updated_at !== "string" || Number.isNaN(Date.parse(o.updated_at)))
     issues.push("updated_at: ISO-8601 date");
 
-  checkSanitizeStable(issues, o, ["title", "summary", "declaration"], sanitize);
+  checkSanitizeStable(issues, o, ["title", "summary", "declaration"]);
   checkHardSecrets(issues, o, ["instructions"]);
   return issues;
 }

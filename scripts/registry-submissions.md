@@ -25,8 +25,8 @@ Every entry below reuses these values. They must stay in sync with
 | npm package | `kira-mcp` | `package.json:name` |
 | Version | `0.5.0` | `server.json:version`, `package.json:version` |
 | Description | Auto-manages Skills (how to do it) and Scars (failures already learned) for AI coding agents. One MCP install, zero per-project config. | `server.json:description` |
-| Repository | <https://github.com/aibenyclaude-coder/Kira> | `server.json:repository.url` |
-| Website | <https://github.com/aibenyclaude-coder/Kira> | `server.json:websiteUrl` |
+| Repository | <https://github.com/benyalgx/Kira> | `server.json:repository.url` |
+| Website | <https://github.com/benyalgx/Kira> | `server.json:websiteUrl` |
 | Install command | `npx kira-mcp` | `server.json:packages[0].runtimeHint` |
 | Transport | `stdio` | `server.json:packages[0].transport.type` |
 | License | MIT | `package.json:license` |
@@ -90,8 +90,8 @@ Environment variables (all optional; free tier works with none set):
     "name": "Kira",
     "id": "io.github.aibenyclaude-coder/kira",
     "description": "Auto-manages Skills and Scars for AI coding agents. One MCP install, zero per-project config.",
-    "repository": "https://github.com/aibenyclaude-coder/Kira",
-    "homepage": "https://github.com/aibenyclaude-coder/Kira",
+    "repository": "https://github.com/benyalgx/Kira",
+    "homepage": "https://github.com/benyalgx/Kira",
     "install": {
       "npm": "kira-mcp",
       "command": "npx",
@@ -117,7 +117,7 @@ Environment variables (all optional; free tier works with none set):
   ```json
   {
     "name": "Kira",
-    "github_url": "https://github.com/aibenyclaude-coder/Kira",
+    "github_url": "https://github.com/benyalgx/Kira",
     "npm": "kira-mcp",
     "description": "Where agents shine — auto-manages Skills and Scars for AI agents via MCP.",
     "command": "npx kira-mcp",

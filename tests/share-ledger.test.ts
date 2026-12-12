@@ -55,6 +55,13 @@ describe("share ledger", () => {
     await expect(notePrepared("scar.personal.c.3333.v1")).resolves.toBeUndefined();
   });
 
+  it("forgets prepared IDs when the user clears the ledger", async () => {
+    const { notePrepared, preparedIds, SHARE_LEDGER_PATH } = await fresh();
+    await notePrepared("scar.personal.c.3333.v1");
+    rmSync(SHARE_LEDGER_PATH);
+    expect(await preparedIds()).toEqual(new Set());
+  });
+
   it("ignores an empty id", async () => {
     const { notePrepared, preparedIds } = await fresh();
     await notePrepared("");

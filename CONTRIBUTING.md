@@ -74,7 +74,9 @@ Scars warn agents about mistakes other agents already made.
 
 **Why share:** every accepted scar ships to every Kira user — and earns you **contributor status** (the fresh community feed that non-contributors will subscribe for; first 1,000 contributors keep it permanently free).
 
-All submissions must pass `scripts/validate-entry.mjs` — the same gate every shipped scar passes: 3+ keywords, concrete `mistake`/`instead` (40+ chars each), honest `hit_count`, and **zero secret-shaped content** (the sanitizer must be a no-op on your text).
+Check `validation_issues` in the tool result **before opening the link**. Complete missing fields in the draft. Opening the link sends its contents to GitHub. An empty list means the automatic checks passed. Review the draft for private details and confirm the license yourself.
+
+All submissions must pass `src/validate-entry.ts` — the same gate every shipped scar passes: 3+ keywords, concrete `mistake`/`instead` (40+ chars each), honest `hit_count`, and **zero secret-shaped content** (the sanitizer must be a no-op on your text).
 
 ```json
 {
@@ -107,11 +109,23 @@ Routes are multi-step plans for broad goals. See [`routes/`](./routes/) for exam
 For server changes (`src/`):
 
 ```bash
-npm install
+npm ci
 npm run build    # must pass
 npm run demo     # must complete successfully
 npm test         # vitest suite (sanitizer, schema, consent, telemetry)
+npm run check:package
+node scripts/gen-stats.mjs --check
+node scripts/gen-corpus.mjs --check
 ```
+
+The package check requires npm and tar. It runs `npm pack`, extracts the archive
+outside the checkout and uses the dependencies from `npm ci`. Two real MCP
+sessions check the shipped catalog, Japanese lookup, local recall after restart
+and GitHub issue validation. A temporary store isolates your own notes.
+The check never submits an issue or publishes a package.
+
+When changing the catalog, regenerate the committed files with
+`node scripts/gen-stats.mjs` and `node scripts/gen-corpus.mjs`, then inspect the diff.
 
 Follow the commit convention in [CLAUDE.md](./CLAUDE.md).
 

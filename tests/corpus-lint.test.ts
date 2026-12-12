@@ -1,15 +1,13 @@
 /**
  * Corpus quality gate — every shipped skill/scar must pass the same validator
- * that gates community submissions (scripts/validate-entry.mjs). This is the
+ * that gates community submissions (src/validate-entry.ts). This is the
  * poisoning/leak defense for a corpus whose text is injected into agents'
  * contexts: nothing secret-shaped, nothing structurally broken, honest fields.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-// @ts-expect-error — plain .mjs module without type declarations
-import { validateScar, validateSkill } from "../scripts/validate-entry.mjs";
-import { sanitize } from "../src/sanitize.ts";
+import { validateScar, validateSkill } from "../src/validate-entry.ts";
 
 const ROOT = join(__dirname, "..");
 
@@ -25,7 +23,7 @@ function loadDir(dir: string): Array<{ file: string; json: unknown }> {
 describe("shipped scars pass the submission validator", () => {
   for (const { file, json } of loadDir(join(ROOT, "skills", "scars"))) {
     it(file.split("/").slice(-1)[0]!, () => {
-      expect(validateScar(json, { sanitize })).toEqual([]);
+      expect(validateScar(json)).toEqual([]);
     });
   }
 });
@@ -33,12 +31,22 @@ describe("shipped scars pass the submission validator", () => {
 describe("shipped community skills pass the submission validator", () => {
   for (const { file, json } of loadDir(join(ROOT, "skills", "community"))) {
     it(file.split("/").slice(-1)[0]!, () => {
-      expect(validateSkill(json, { sanitize })).toEqual([]);
+      expect(validateSkill(json)).toEqual([]);
     });
   }
 });
 
 describe("validator rejects what it must", () => {
+  it("checks tags in hand-written submissions without echoing personal data", () => {
+    const issues = validateScar({
+      keywords: ["retry", "build", "dev@example.org"],
+      contexts: ["/home/alice/project"],
+    }).join("\n");
+    expect(issues).toContain("keywords: sanitizer");
+    expect(issues).toContain("contexts: sanitizer");
+    expect(issues).not.toMatch(/dev@example|alice/);
+  });
+
   it("flags secret-shaped content, missing fields, and dishonest counts", () => {
     const bad = {
       id: "scar.bad.v1",
@@ -53,7 +61,7 @@ describe("validator rejects what it must", () => {
       version: "1.0",
       updated_at: "not-a-date",
     };
-    const issues: string[] = validateScar(bad, { sanitize });
+    const issues: string[] = validateScar(bad);
     expect(issues.join("\n")).toMatch(/keywords/);
     expect(issues.join("\n")).toMatch(/severity/);
     expect(issues.join("\n")).toMatch(/mistake/);

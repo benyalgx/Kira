@@ -1,18 +1,17 @@
 # Kira — Client Examples
 
-Copy-paste MCP config for the three most common clients. Each snippet is a
-complete, valid config — paste it, restart the client, done.
+Choose a client, configure the server and restart the client.
 
 | Client | Example | Config file |
 |---|---|---|
+| **Codex CLI** | [codex.md](./codex.md) | `~/.codex/config.toml` |
 | **Claude Code** | [claude-code.md](./claude-code.md) | `.mcp.json` (project) or `~/.claude/settings.json` (global) |
 | **Cursor** | [cursor.md](./cursor.md) | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) |
 | **Continue** | [continue.md](./continue.md) | `~/.continue/config.yaml` or `~/.continue/config.json` |
 
 ## The minimal snippet
 
-Every client below accepts this shape (key names differ slightly per client —
-see each file):
+For JSON clients with an `mcpServers` key, use the following configuration.
 
 ```json
 {
@@ -39,6 +38,10 @@ instructions tell the agent to call them automatically before and after tasks.
 | `kira_get` | skill/scar ID → full step-by-step instructions |
 | `kira_report` | report `success` / `retry` / `failure` after a task |
 | `kira_consent` | set or query telemetry level (`off` / `basic` / `full`) |
+| `kira_record_failure` | store a failure and a fix locally |
+| `kira_personal_brief` | recall recent local failures |
+| `kira_premortem` | check a goal for past failure patterns |
+| `kira_share_scar` | prepare a community submission locally |
 | `kira_status` | server tier, loaded skill/scar/route counts, consent state |
 
 ## Environment variables

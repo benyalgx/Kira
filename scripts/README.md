@@ -68,7 +68,7 @@ journalctl --user -u kira-intel -e   # tail recent runs
 | Variable | Default | Purpose |
 |---|---|---|
 | `KIRA_REPO` | `/home/beni/Kira` | Local repo path (where `reports/missing-keywords.log` lives) |
-| `KIRA_GH_REPO` | `aibenyclaude-coder/Kira` | `owner/repo` for `gh` calls |
+| `KIRA_GH_REPO` | `benyalgx/Kira` | `owner/repo` for `gh` calls |
 | `KIRA_INTEL_DIR` | `$HOME/.kira/intel` | Where digests are written |
 | `KIRA_HOME_DIR` | `$HOME/.kira` | Where `reports.log` lives |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama endpoint |

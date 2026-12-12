@@ -103,13 +103,13 @@ kira_share_scar(scar_id)                       ← optional: promote your scar t
 ## Run the demo (no MCP client needed)
 
 ```bash
-git clone https://github.com/aibenyclaude-coder/Kira.git
+git clone https://github.com/benyalgx/Kira.git
 cd Kira
 npm install
 npm run demo
 ```
 
-The demo exercises `kira_lookup`, `kira_route`, and `kira_report` with sample queries.
+The demo runs sample English and Japanese lookups without submitting usage reports.
 
 ## Test the MCP server manually
 
